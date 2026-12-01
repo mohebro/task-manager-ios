@@ -1,0 +1,128 @@
+# CI for task-manager-ios — runs on every pull request to master and
+# every push to master.
+#
+# Stages, in order:
+#   1. lint   — SwiftLint --strict (warnings fail the run)
+#   2. format — SwiftFormat --lint (formatting drift fails the run)
+#   3. build  — xcodebuild build on the generic iOS Simulator
+#               destination, CODE_SIGNING_ALLOWED=NO (no signing team
+#               is committed; Hossein signs the real-device build)
+#   4. test   — xcodebuild test on a simulator picked from the runner
+#               (first available iPhone), xcresult uploaded as artifact
+#   5. cover  — xccov report from the xcresult (informational only)
+#
+# SPM: the app has no external packages in stage 1, so
+# -resolvePackageDependencies is a no-op today and the SPM cache only
+# runs once a Package.resolved exists. Both steps stay so the first
+# package needs no workflow change.
+#
+# What CI does NOT do (needs secrets / hardware, decided with Neo):
+#   - archive / .ipa / TestFlight (needs a distribution certificate
+#     and provisioning, fastlane match — separate decision + secrets)
+#   - real-device tests (needs a device farm)
+#
+# Add this file via the GitHub web UI at:
+#   .github/workflows/ci.yml
+# (the Muse GitHub App cannot push workflow files — 403, same as the
+# backend CI file.)
+#
+# After adding it, push any commit to an open PR branch (or close and
+# reopen the PR) to trigger the first run on that PR.
+
+name: ci
+
+on:
+  pull_request:
+    branches: [master]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+  push:
+    branches: [master]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: lint, format, build, test
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Xcode version
+        run: xcodebuild -version
+
+      - name: Cache Swift Package Manager
+        if: hashFiles('**/Package.resolved') != ''
+        uses: actions/cache@v4
+        with:
+          path: ~/Library/Caches/org.swift.swiftpm
+          key: ${{ runner.os }}-spm-${{ hashFiles('**/Package.resolved') }}
+          restore-keys: |
+            ${{ runner.os }}-spm-
+
+      - name: Resolve Swift packages
+        run: >-
+          xcodebuild -resolvePackageDependencies
+          -project TaskManager.xcodeproj
+          -scheme TaskManager
+
+      - name: Install SwiftLint and SwiftFormat
+        run: brew install swiftlint swiftformat
+
+      - name: SwiftLint (strict)
+        run: swiftlint --strict
+
+      - name: SwiftFormat (check)
+        run: swiftformat --lint .
+
+      - name: Build (simulator, no signing)
+        run: >-
+          xcodebuild build
+          -project TaskManager.xcodeproj
+          -scheme TaskManager
+          -destination 'generic/platform=iOS Simulator'
+          CODE_SIGNING_ALLOWED=NO
+
+      - name: Pick a simulator
+        id: simulator
+        run: |
+          UDID=$(xcrun simctl list devices available | grep -i "iphone" | grep -oE '[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}' | head -n 1)
+          if [ -z "$UDID" ]; then
+            echo "No iPhone simulator found:"
+            xcrun simctl list devices available
+            exit 1
+          fi
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+          echo "Using simulator $UDID"
+
+      - name: Test (simulator)
+        run: >-
+          xcodebuild test
+          -project TaskManager.xcodeproj
+          -scheme TaskManager
+          -destination "platform=iOS Simulator,id=${{ steps.simulator.outputs.udid }}"
+          -resultBundlePath TestResults.xcresult
+          CODE_SIGNING_ALLOWED=NO
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xcresult
+          path: TestResults.xcresult
+          if-no-files-found: warn
+
+      - name: Coverage report (informational)
+        if: always()
+        continue-on-error: true
+        run: xcrun xccov view --report --json TestResults.xcresult > coverage.json
