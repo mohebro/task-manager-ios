@@ -22,11 +22,11 @@ enum APIError: LocalizedError, Equatable {
             return "The server returned an unexpected response."
         case .unauthorized:
             return "Your session expired. Please log in again."
-        case .server(_, let message):
+        case let .server(_, message):
             return message
         case .decoding:
             return "The server response could not be understood."
-        case .network(let message):
+        case let .network(message):
             return message
         }
     }

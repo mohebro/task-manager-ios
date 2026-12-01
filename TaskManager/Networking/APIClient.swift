@@ -37,7 +37,8 @@ final class APIClient {
                 return date
             }
             throw DecodingError.dataCorruptedError(
-                in: container, debugDescription: "Invalid date: \(text)")
+                in: container, debugDescription: "Invalid date: \(text)"
+            )
         }
         return decoder
     }
@@ -48,7 +49,8 @@ final class APIClient {
     func login(email: String, password: String) async throws -> AuthResponse {
         let request = try jsonRequest(
             path: "/auth/login", method: "POST",
-            body: LoginRequest(email: email, password: password), token: nil)
+            body: LoginRequest(email: email, password: password), token: nil
+        )
         return try await perform(request, as: AuthResponse.self)
     }
 
@@ -67,7 +69,8 @@ final class APIClient {
         token: String, status: TaskStatus?, limit: Int = Self.pageSize, offset: Int = 0
     ) async throws -> [TaskItem] {
         var components = URLComponents(
-            url: baseURL.appendingPathComponent("tasks"), resolvingAgainstBaseURL: false)
+            url: baseURL.appendingPathComponent("tasks"), resolvingAgainstBaseURL: false
+        )
         var items: [URLQueryItem] = []
         if let status = status {
             items.append(URLQueryItem(name: "status", value: status.rawValue))
@@ -91,7 +94,8 @@ final class APIClient {
         token: String, title: String, status: TaskStatus, assigneeID: UUID?
     ) async throws -> TaskItem {
         let body = CreateTaskRequest(
-            title: title, description: "", status: status, assigneeID: assigneeID)
+            title: title, description: "", status: status, assigneeID: assigneeID
+        )
         let request = try jsonRequest(path: "/tasks", method: "POST", body: body, token: token)
         return try await perform(request, as: TaskItem.self)
     }
@@ -119,7 +123,7 @@ final class APIClient {
         return request
     }
 
-    private func perform<T: Decodable>(_ request: URLRequest, as type: T.Type) async throws -> T {
+    private func perform<T: Decodable>(_ request: URLRequest, as _: T.Type) async throws -> T {
         let data: Data
         let response: URLResponse
         do {
@@ -132,7 +136,7 @@ final class APIClient {
         guard let httpResponse = response as? HTTPURLResponse else {
             throw APIError.invalidResponse
         }
-        guard (200...299).contains(httpResponse.statusCode) else {
+        guard (200 ... 299).contains(httpResponse.statusCode) else {
             throw errorForStatus(httpResponse.statusCode, data: data)
         }
         do {

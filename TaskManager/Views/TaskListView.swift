@@ -17,9 +17,9 @@ struct TaskListView: View {
             List {
                 Section {
                     Picker("Status", selection: $selectedStatus) {
-                        Text("All statuses").tag(Optional<TaskStatus>.none)
+                        Text("All statuses").tag(TaskStatus?.none)
                         ForEach(TaskStatus.allCases, id: \.self) { status in
-                            Text(status.displayName).tag(Optional<TaskStatus>.some(status))
+                            Text(status.displayName).tag(TaskStatus?.some(status))
                         }
                     }
                 }
@@ -129,7 +129,8 @@ struct TaskListView: View {
         do {
             let fetched = try await appState.client.listTasks(
                 token: token, status: selectedStatus,
-                limit: APIClient.pageSize, offset: 0)
+                limit: APIClient.pageSize, offset: 0
+            )
             tasks = fetched
             canLoadMore = fetched.count == APIClient.pageSize
         } catch let error as APIError {
@@ -149,7 +150,8 @@ struct TaskListView: View {
         do {
             let fetched = try await appState.client.listTasks(
                 token: token, status: selectedStatus,
-                limit: APIClient.pageSize, offset: tasks.count)
+                limit: APIClient.pageSize, offset: tasks.count
+            )
             tasks.append(contentsOf: fetched)
             canLoadMore = fetched.count == APIClient.pageSize
         } catch let error as APIError {

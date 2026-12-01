@@ -58,7 +58,8 @@ final class KeychainTokenStore: TokenStore {
         let status = SecItemCopyMatching(query as CFDictionary, &result)
         guard status == errSecSuccess,
               let data = result as? Data,
-              let token = String(data: data, encoding: .utf8) else {
+              let token = String(data: data, encoding: .utf8)
+        else {
             return nil
         }
         return token
@@ -82,7 +83,7 @@ enum KeychainError: LocalizedError {
         switch self {
         case .encoding:
             return "The token could not be stored."
-        case .unhandled(let status):
+        case let .unhandled(status):
             return "Keychain error (\(status))."
         }
     }

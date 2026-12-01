@@ -1,5 +1,8 @@
 # SwiftFormat configuration for task-manager-ios.
 # CI runs `swiftformat --lint .`, so code must be committed formatted.
+# --trailingCommas never: SwiftLint's default trailing_comma rule forbids
+# trailing commas in collection literals, so SwiftFormat must not add them.
 --indent 4
 --maxWidth 120
 --semicolons never
+--trailingCommas never

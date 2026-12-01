@@ -1,5 +1,5 @@
-import XCTest
 @testable import TaskManager
+import XCTest
 
 final class KeychainTokenStoreTests: XCTestCase {
     /// A service of its own, so these tests never touch the app's token.

@@ -1,5 +1,5 @@
-import XCTest
 @testable import TaskManager
+import XCTest
 
 final class APIConfigTests: XCTestCase {
     func testDefaultBaseURL() {

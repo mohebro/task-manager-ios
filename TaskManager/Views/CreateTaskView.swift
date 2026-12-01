@@ -53,7 +53,8 @@ struct CreateTaskView: View {
                     }
                     .disabled(
                         isSaving
-                            || title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                            || title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                    )
                 }
             }
             .navigationTitle("New task")
@@ -89,7 +90,8 @@ struct CreateTaskView: View {
         defer { isSaving = false }
         do {
             _ = try await appState.client.createTask(
-                token: token, title: trimmedTitle, status: status, assigneeID: assigneeUUID)
+                token: token, title: trimmedTitle, status: status, assigneeID: assigneeUUID
+            )
             onCreated()
             dismiss()
         } catch let error as APIError {

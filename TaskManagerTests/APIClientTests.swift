@@ -1,5 +1,5 @@
-import XCTest
 @testable import TaskManager
+import XCTest
 
 final class APIClientTests: XCTestCase {
     override func setUpWithError() throws {
@@ -22,7 +22,8 @@ final class APIClientTests: XCTestCase {
     private func response(for request: URLRequest, status: Int) throws -> HTTPURLResponse {
         let url = try XCTUnwrap(request.url)
         return try XCTUnwrap(
-            HTTPURLResponse(url: url, statusCode: status, httpVersion: nil, headerFields: nil))
+            HTTPURLResponse(url: url, statusCode: status, httpVersion: nil, headerFields: nil)
+        )
     }
 
     func testLoginDecodesUserAndToken() async throws {
@@ -102,7 +103,8 @@ final class APIClientTests: XCTestCase {
         let client = try makeClient()
 
         let tasks = try await client.listTasks(
-            token: "jwt-token", status: .doing, limit: 20, offset: 40)
+            token: "jwt-token", status: .doing, limit: 20, offset: 40
+        )
 
         XCTAssertEqual(tasks.count, 1)
         let task = try XCTUnwrap(tasks.first)
@@ -144,7 +146,8 @@ final class APIClientTests: XCTestCase {
         let assigneeID = try XCTUnwrap(UUID(uuidString: "33333333-3333-3333-3333-333333333333"))
 
         let created = try await client.createTask(
-            token: "jwt-token", title: "New task", status: .todo, assigneeID: assigneeID)
+            token: "jwt-token", title: "New task", status: .todo, assigneeID: assigneeID
+        )
 
         XCTAssertEqual(created.title, "New task")
         XCTAssertEqual(created.status, .todo)
@@ -169,7 +172,8 @@ final class APIClientTests: XCTestCase {
 
         do {
             _ = try await client.createTask(
-                token: "t", title: "", status: .backlog, assigneeID: nil)
+                token: "t", title: "", status: .backlog, assigneeID: nil
+            )
             XCTFail("Creating a task with an empty title must fail")
         } catch let error as APIError {
             XCTAssertEqual(error, .server(status: 400, message: "title is required"))

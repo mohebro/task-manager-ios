@@ -4,7 +4,7 @@ import Foundation
 /// Suz / local machine, not at a fixed host. Stored in UserDefaults:
 /// it is an address, not a secret. The JWT itself lives in the Keychain.
 /// Default is the backend's local address (docker-compose: port 8080).
-struct APIConfig {
+enum APIConfig {
     static let defaultBaseURLString = "http://localhost:8080"
     static let storageKey = "apiBaseURL"
 
@@ -40,8 +40,9 @@ struct APIConfig {
     static func isValidBaseURL(_ raw: String) -> Bool {
         guard let url = URL(string: normalized(raw)),
               let scheme = url.scheme?.lowercased(),
-              (scheme == "http" || scheme == "https"),
-              url.host != nil else {
+              scheme == "http" || scheme == "https",
+              url.host != nil
+        else {
             return false
         }
         return true

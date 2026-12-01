@@ -22,7 +22,7 @@ final class AppState: ObservableObject {
 
     init(tokenStore: TokenStore = KeychainTokenStore()) {
         self.tokenStore = tokenStore
-        self.client = APIClient(baseURL: APIConfig.baseURL)
+        client = APIClient(baseURL: APIConfig.baseURL)
     }
 
     /// Rebuild the client after the base URL changed (API address screen).

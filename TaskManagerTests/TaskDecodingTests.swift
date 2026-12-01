@@ -1,5 +1,5 @@
-import XCTest
 @testable import TaskManager
+import XCTest
 
 final class TaskDecodingTests: XCTestCase {
     private func taskJSON(status: String, assignee: String, createdAt: String) -> String {
@@ -22,7 +22,8 @@ final class TaskDecodingTests: XCTestCase {
         for status in TaskStatus.allCases {
             let json = taskJSON(
                 status: status.rawValue, assignee: "null",
-                createdAt: "2026-12-01T10:00:00Z")
+                createdAt: "2026-12-01T10:00:00Z"
+            )
             let task = try decoder.decode(TaskItem.self, from: Data(json.utf8))
             XCTAssertEqual(task.status, status)
             XCTAssertEqual(task.title, "Write the API")
@@ -36,7 +37,8 @@ final class TaskDecodingTests: XCTestCase {
         let json = taskJSON(
             status: "doing",
             assignee: "\"33333333-3333-3333-3333-333333333333\"",
-            createdAt: "2026-12-01T10:00:00.123456Z")
+            createdAt: "2026-12-01T10:00:00.123456Z"
+        )
         let task = try decoder.decode(TaskItem.self, from: Data(json.utf8))
         XCTAssertEqual(task.status, .doing)
         XCTAssertEqual(task.assigneeID?.uuidString, "33333333-3333-3333-3333-333333333333")
@@ -48,8 +50,10 @@ final class TaskDecodingTests: XCTestCase {
     func testTaskDecodingFailsOnUnknownStatus() {
         let decoder = APIClient.jsonDecoder()
         let json = taskJSON(
-            status: "blocked", assignee: "null", createdAt: "2026-12-01T10:00:00Z")
+            status: "blocked", assignee: "null", createdAt: "2026-12-01T10:00:00Z"
+        )
         XCTAssertThrowsError(
-            try decoder.decode(TaskItem.self, from: Data(json.utf8)))
+            try decoder.decode(TaskItem.self, from: Data(json.utf8))
+        )
     }
 }
