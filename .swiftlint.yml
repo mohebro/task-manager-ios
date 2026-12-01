@@ -1,0 +1,7 @@
+# SwiftLint configuration for task-manager-ios.
+# Default rules, plus a 120-character line limit to match .swiftformat.
+# CI runs `swiftlint --strict`, so warnings fail the run.
+line_length:
+  warning: 120
+  error: 200
+  ignores_urls: true

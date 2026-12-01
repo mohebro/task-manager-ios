@@ -1,0 +1,5 @@
+# SwiftFormat configuration for task-manager-ios.
+# CI runs `swiftformat --lint .`, so code must be committed formatted.
+--indent 4
+--maxWidth 120
+--semicolons never
