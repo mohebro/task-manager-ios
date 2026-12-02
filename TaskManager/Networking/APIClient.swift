@@ -66,7 +66,7 @@ final class APIClient {
     /// `status` nil lists all statuses. 400 on an invalid status or
     /// out-of-range pagination; 401 without a valid token.
     func listTasks(
-        token: String, status: TaskStatus?, limit: Int = Self.pageSize, offset: Int = 0
+        token: String, status: TaskStatus?, limit: Int = APIClient.pageSize, offset: Int = 0
     ) async throws -> [TaskItem] {
         var components = URLComponents(
             url: baseURL.appendingPathComponent("tasks"), resolvingAgainstBaseURL: false
