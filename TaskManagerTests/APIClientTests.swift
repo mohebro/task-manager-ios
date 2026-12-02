@@ -26,6 +26,27 @@ final class APIClientTests: XCTestCase {
         )
     }
 
+    /// The body of a request as the stub sees it. On Apple platforms
+    /// URLSession moves a request body into `httpBodyStream` before it
+    /// reaches a URLProtocol, so `httpBody` is nil there; on Linux the
+    /// body stays in `httpBody`. Read either one.
+    private func requestBody(_ request: URLRequest) throws -> Data {
+        if let body = request.httpBody {
+            return body
+        }
+        let stream = try XCTUnwrap(request.httpBodyStream, "Request has no body to read.")
+        stream.open()
+        defer { stream.close() }
+        var data = Data()
+        var buffer = [UInt8](repeating: 0, count: 1024)
+        while stream.hasBytesAvailable {
+            let count = stream.read(&buffer, maxLength: buffer.count)
+            guard count > 0 else { break }
+            data.append(buffer, count: count)
+        }
+        return data
+    }
+
     func testLoginDecodesUserAndToken() async throws {
         let json = """
         {
@@ -57,7 +78,7 @@ final class APIClientTests: XCTestCase {
         XCTAssertEqual(request.httpMethod, "POST")
         XCTAssertEqual(request.value(forHTTPHeaderField: "Content-Type"), "application/json")
         XCTAssertNil(request.value(forHTTPHeaderField: "Authorization"))
-        let body = try XCTUnwrap(request.httpBody)
+        let body = try requestBody(request)
         let decoded = try JSONDecoder().decode(LoginRequest.self, from: body)
         XCTAssertEqual(decoded.email, "ali@test.local")
         XCTAssertEqual(decoded.password, "test1234")
@@ -156,7 +177,7 @@ final class APIClientTests: XCTestCase {
         XCTAssertEqual(request.url?.path, "/tasks")
         XCTAssertEqual(request.httpMethod, "POST")
         XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Bearer jwt-token")
-        let body = try XCTUnwrap(request.httpBody)
+        let body = try requestBody(request)
         let decoded = try JSONDecoder().decode(CreateTaskRequest.self, from: body)
         XCTAssertEqual(decoded.title, "New task")
         XCTAssertEqual(decoded.status, .todo)
