@@ -50,7 +50,7 @@ struct APIAddressView: View {
     private func save() {
         if APIConfig.isValidBaseURL(address) {
             APIConfig.storedBaseURLString = address
-            appState.refreshClient()
+            Task { await appState.refreshClient() }
             dismiss()
         } else {
             validationError = "Enter a valid http or https address, for example http://localhost:8080."

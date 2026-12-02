@@ -81,22 +81,23 @@ struct CreateTaskView: View {
             errorMessage = "Assignee must be a valid UUID, or leave it empty."
             return
         }
-        guard let token = appState.token else {
-            appState.signOut()
+        guard let token = await appState.token else {
+            await appState.signOut()
             return
         }
         errorMessage = nil
         isSaving = true
         defer { isSaving = false }
         do {
-            _ = try await appState.client.createTask(
+            let client = await appState.client
+            _ = try await client.createTask(
                 token: token, title: trimmedTitle, status: status, assigneeID: assigneeUUID
             )
             onCreated()
             dismiss()
         } catch let error as APIError {
             if error == .unauthorized {
-                appState.signOut()
+                await appState.signOut()
                 return
             }
             errorMessage = error.localizedDescription

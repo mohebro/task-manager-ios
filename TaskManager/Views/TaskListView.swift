@@ -94,7 +94,7 @@ struct TaskListView: View {
                             showingAPIAddress = true
                         }
                         Button("Log out", role: .destructive) {
-                            appState.signOut()
+                            Task { await appState.signOut() }
                         }
                     } label: {
                         Label("More", systemImage: "ellipsis.circle")
@@ -122,48 +122,50 @@ struct TaskListView: View {
         errorMessage = nil
         isLoading = true
         defer { isLoading = false }
-        guard let token = appState.token else {
-            appState.signOut()
+        guard let token = await appState.token else {
+            await appState.signOut()
             return
         }
         do {
-            let fetched = try await appState.client.listTasks(
+            let client = await appState.client
+            let fetched = try await client.listTasks(
                 token: token, status: selectedStatus,
                 limit: APIClient.pageSize, offset: 0
             )
             tasks = fetched
             canLoadMore = fetched.count == APIClient.pageSize
         } catch let error as APIError {
-            handle(error)
+            await handle(error)
         } catch {
             errorMessage = error.localizedDescription
         }
     }
 
     private func loadMore() async {
-        guard let token = appState.token else {
-            appState.signOut()
+        guard let token = await appState.token else {
+            await appState.signOut()
             return
         }
         isLoadingMore = true
         defer { isLoadingMore = false }
         do {
-            let fetched = try await appState.client.listTasks(
+            let client = await appState.client
+            let fetched = try await client.listTasks(
                 token: token, status: selectedStatus,
                 limit: APIClient.pageSize, offset: tasks.count
             )
             tasks.append(contentsOf: fetched)
             canLoadMore = fetched.count == APIClient.pageSize
         } catch let error as APIError {
-            handle(error)
+            await handle(error)
         } catch {
             errorMessage = error.localizedDescription
         }
     }
 
-    private func handle(_ error: APIError) {
+    private func handle(_ error: APIError) async {
         if error == .unauthorized {
-            appState.signOut()
+            await appState.signOut()
             return
         }
         errorMessage = error.localizedDescription
