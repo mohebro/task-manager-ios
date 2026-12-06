@@ -13,7 +13,7 @@ struct ContentView: View {
     var body: some View {
         Group {
             if appState.isSignedIn {
-                TaskListView()
+                TaskListView(session: appState)
             } else {
                 LoginView()
             }

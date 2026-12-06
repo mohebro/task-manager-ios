@@ -20,6 +20,31 @@ Same stage 1 as the web UI: log in, list tasks, create a task.
   base-URL config.
 - SwiftLint (`--strict`) and SwiftFormat configs at the repo root.
 
+## Stage 2 — step 2 (this PR)
+
+- `TaskListViewModel` and `CreateTaskViewModel` (`TaskManager/ViewModels`):
+  the loading/saving logic moved out of `TaskListView` /
+  `CreateTaskView`, which are now thin — they render the ViewModel's
+  state and forward actions. Both ViewModels take a `SessionProviding`
+  (token + APIClient + signOut); `AppState` conforms, tests use a stub.
+- The task operations the ViewModels need are a `TaskService` protocol
+  (`TaskManager/Networking`); `APIClient` is the real implementation.
+  ViewModel tests stub the service, so the cancellation tests are
+  deterministic: on Linux, cancelling a Task does not stop a stubbed
+  URLSession request (the response is still delivered), so a
+  URLProtocol-based cancellation test cannot tell a working fix from
+  a broken one.
+- The CancellationError fix: a reload, page load or save that gets
+  cancelled (filter changed, form dismissed mid-save) no longer shows
+  an error banner — it is not a failure. Covered by unit tests that
+  make the stub throw CancellationError and assert no error and
+  unchanged state.
+- `APIClient` also maps `URLError.cancelled` to `CancellationError`,
+  since Task cancellation can arrive that way depending on the
+  platform; covered by a client test. Without the mapping the
+  ViewModels would show a network error for a cancelled request.
+- No behaviour change otherwise: same screens, same requests.
+
 ## Stage 2 — step 1 (this PR)
 
 - API client: `GET /tasks/:id`, `PATCH /tasks/:id` (partial fields,
