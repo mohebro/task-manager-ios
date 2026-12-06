@@ -180,6 +180,13 @@ final class APIClient {
         do {
             (data, response) = try await session.data(for: request)
         } catch let error as URLError {
+            // Task cancellation can arrive here as URLError.cancelled
+            // instead of CancellationError (platform-dependent). The
+            // ViewModels treat CancellationError as "not a failure", so
+            // map it to that; anything else is a network error.
+            if error.code == .cancelled {
+                throw CancellationError()
+            }
             throw APIError.network(error.localizedDescription)
         } catch {
             throw APIError.network(error.localizedDescription)

@@ -1,23 +1,22 @@
 import SwiftUI
 
 struct CreateTaskView: View {
-    @EnvironmentObject private var appState: AppState
+    @StateObject private var viewModel: CreateTaskViewModel
     @Environment(\.dismiss) private var dismiss
 
     var onCreated: () -> Void
 
-    @State private var title = ""
-    @State private var status = TaskStatus.backlog
-    @State private var assigneeID = ""
-    @State private var errorMessage: String?
-    @State private var isSaving = false
+    init(session: SessionProviding, onCreated: @escaping () -> Void) {
+        _viewModel = StateObject(wrappedValue: CreateTaskViewModel(session: session))
+        self.onCreated = onCreated
+    }
 
     var body: some View {
         NavigationStack {
             Form {
                 Section("Task") {
-                    TextField("Title", text: $title)
-                    Picker("Status", selection: $status) {
+                    TextField("Title", text: $viewModel.title)
+                    Picker("Status", selection: $viewModel.status) {
                         ForEach(TaskStatus.allCases, id: \.self) { status in
                             Text(status.displayName).tag(status)
                         }
@@ -25,7 +24,7 @@ struct CreateTaskView: View {
                 }
 
                 Section("Assignee (optional)") {
-                    TextField("User UUID", text: $assigneeID)
+                    TextField("User UUID", text: $viewModel.assigneeID)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                     Text("Paste a user UUID, or leave empty. "
@@ -34,7 +33,7 @@ struct CreateTaskView: View {
                         .foregroundStyle(.secondary)
                 }
 
-                if let message = errorMessage {
+                if let message = viewModel.errorMessage {
                     Section {
                         Text(message)
                             .foregroundStyle(.red)
@@ -43,18 +42,20 @@ struct CreateTaskView: View {
 
                 Section {
                     Button {
-                        Task { await save() }
+                        Task {
+                            if await viewModel.save() {
+                                onCreated()
+                                dismiss()
+                            }
+                        }
                     } label: {
-                        if isSaving {
+                        if viewModel.isSaving {
                             ProgressView()
                         } else {
                             Text("Create task")
                         }
                     }
-                    .disabled(
-                        isSaving
-                            || title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                    )
+                    .disabled(!viewModel.canSave)
                 }
             }
             .navigationTitle("New task")
@@ -66,43 +67,6 @@ struct CreateTaskView: View {
                     }
                 }
             }
-        }
-    }
-
-    private func save() async {
-        let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
-        let trimmedAssignee = assigneeID.trimmingCharacters(in: .whitespacesAndNewlines)
-        let assigneeUUID: UUID?
-        if trimmedAssignee.isEmpty {
-            assigneeUUID = nil
-        } else if let parsed = UUID(uuidString: trimmedAssignee) {
-            assigneeUUID = parsed
-        } else {
-            errorMessage = "Assignee must be a valid UUID, or leave it empty."
-            return
-        }
-        guard let token = await appState.token else {
-            await appState.signOut()
-            return
-        }
-        errorMessage = nil
-        isSaving = true
-        defer { isSaving = false }
-        do {
-            let client = await appState.client
-            _ = try await client.createTask(
-                token: token, title: trimmedTitle, status: status, assigneeID: assigneeUUID
-            )
-            onCreated()
-            dismiss()
-        } catch let error as APIError {
-            if error == .unauthorized {
-                await appState.signOut()
-                return
-            }
-            errorMessage = error.localizedDescription
-        } catch {
-            errorMessage = error.localizedDescription
         }
     }
 }

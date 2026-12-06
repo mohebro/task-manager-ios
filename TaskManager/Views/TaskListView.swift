@@ -2,21 +2,20 @@ import SwiftUI
 
 struct TaskListView: View {
     @EnvironmentObject private var appState: AppState
+    @StateObject private var viewModel: TaskListViewModel
 
-    @State private var tasks: [TaskItem] = []
-    @State private var selectedStatus: TaskStatus?
-    @State private var isLoading = false
-    @State private var isLoadingMore = false
-    @State private var canLoadMore = false
-    @State private var errorMessage: String?
     @State private var showingCreate = false
     @State private var showingAPIAddress = false
+
+    init(session: SessionProviding) {
+        _viewModel = StateObject(wrappedValue: TaskListViewModel(session: session))
+    }
 
     var body: some View {
         NavigationStack {
             List {
                 Section {
-                    Picker("Status", selection: $selectedStatus) {
+                    Picker("Status", selection: $viewModel.selectedStatus) {
                         Text("All statuses").tag(TaskStatus?.none)
                         ForEach(TaskStatus.allCases, id: \.self) { status in
                             Text(status.displayName).tag(TaskStatus?.some(status))
@@ -24,7 +23,7 @@ struct TaskListView: View {
                     }
                 }
 
-                if let message = errorMessage {
+                if let message = viewModel.errorMessage {
                     Section {
                         Text(message)
                             .foregroundStyle(.red)
@@ -32,7 +31,7 @@ struct TaskListView: View {
                 }
 
                 Section {
-                    ForEach(tasks) { task in
+                    ForEach(viewModel.tasks) { task in
                         VStack(alignment: .leading, spacing: 4) {
                             Text(task.title)
                                 .font(.headline)
@@ -57,25 +56,25 @@ struct TaskListView: View {
                     }
                 }
 
-                if tasks.isEmpty && !isLoading && errorMessage == nil {
+                if viewModel.tasks.isEmpty && !viewModel.isLoading && viewModel.errorMessage == nil {
                     Section {
                         Text("No tasks yet. Create the first one with +.")
                             .foregroundStyle(.secondary)
                     }
                 }
 
-                if canLoadMore {
+                if viewModel.canLoadMore {
                     Section {
                         Button {
-                            Task { await loadMore() }
+                            Task { await viewModel.loadMore() }
                         } label: {
-                            if isLoadingMore {
+                            if viewModel.isLoadingMore {
                                 ProgressView()
                             } else {
                                 Text("Load more")
                             }
                         }
-                        .disabled(isLoadingMore)
+                        .disabled(viewModel.isLoadingMore)
                     }
                 }
             }
@@ -94,7 +93,7 @@ struct TaskListView: View {
                             showingAPIAddress = true
                         }
                         Button("Log out", role: .destructive) {
-                            Task { await appState.signOut() }
+                            appState.signOut()
                         }
                     } label: {
                         Label("More", systemImage: "ellipsis.circle")
@@ -102,72 +101,19 @@ struct TaskListView: View {
                 }
             }
             .sheet(isPresented: $showingCreate) {
-                CreateTaskView(onCreated: {
-                    Task { await reload() }
-                })
+                CreateTaskView(session: appState) {
+                    Task { await viewModel.reload() }
+                }
             }
             .sheet(isPresented: $showingAPIAddress) {
                 APIAddressView()
             }
-            .task(id: selectedStatus) {
-                await reload()
+            .task(id: viewModel.selectedStatus) {
+                await viewModel.reload()
             }
             .refreshable {
-                await reload()
+                await viewModel.reload()
             }
         }
-    }
-
-    private func reload() async {
-        errorMessage = nil
-        isLoading = true
-        defer { isLoading = false }
-        guard let token = await appState.token else {
-            await appState.signOut()
-            return
-        }
-        do {
-            let client = await appState.client
-            let fetched = try await client.listTasks(
-                token: token, status: selectedStatus,
-                limit: APIClient.pageSize, offset: 0
-            )
-            tasks = fetched
-            canLoadMore = fetched.count == APIClient.pageSize
-        } catch let error as APIError {
-            await handle(error)
-        } catch {
-            errorMessage = error.localizedDescription
-        }
-    }
-
-    private func loadMore() async {
-        guard let token = await appState.token else {
-            await appState.signOut()
-            return
-        }
-        isLoadingMore = true
-        defer { isLoadingMore = false }
-        do {
-            let client = await appState.client
-            let fetched = try await client.listTasks(
-                token: token, status: selectedStatus,
-                limit: APIClient.pageSize, offset: tasks.count
-            )
-            tasks.append(contentsOf: fetched)
-            canLoadMore = fetched.count == APIClient.pageSize
-        } catch let error as APIError {
-            await handle(error)
-        } catch {
-            errorMessage = error.localizedDescription
-        }
-    }
-
-    private func handle(_ error: APIError) async {
-        if error == .unauthorized {
-            await appState.signOut()
-            return
-        }
-        errorMessage = error.localizedDescription
     }
 }

@@ -202,4 +202,19 @@ final class APIClientTests: XCTestCase {
             XCTFail("Unexpected error: \(error)")
         }
     }
+
+    func testCancelledRequestThrowsCancellationError() async throws {
+        StubURLProtocol.handler = { _ in throw URLError(.cancelled) }
+        let client = try makeClient()
+
+        do {
+            _ = try await client.listTasks(token: "t", status: nil, limit: 20, offset: 0)
+            XCTFail("A cancelled request must fail")
+        } catch is CancellationError {
+            // Expected: a cancelled URLSession task surfaces as
+            // CancellationError, so the ViewModels' catch handles it.
+        } catch {
+            XCTFail("Unexpected error: \(error)")
+        }
+    }
 }
