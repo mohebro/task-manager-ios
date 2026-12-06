@@ -10,6 +10,7 @@ enum APIError: LocalizedError, Equatable {
     case invalidURL
     case invalidResponse
     case unauthorized
+    case notFound
     case server(status: Int, message: String)
     case decoding
     case network(String)
@@ -22,6 +23,8 @@ enum APIError: LocalizedError, Equatable {
             return "The server returned an unexpected response."
         case .unauthorized:
             return "Your session expired. Please log in again."
+        case .notFound:
+            return "The task was not found."
         case let .server(_, message):
             return message
         case .decoding:
