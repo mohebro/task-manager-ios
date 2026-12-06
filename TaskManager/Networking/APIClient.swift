@@ -100,6 +100,39 @@ final class APIClient {
         return try await perform(request, as: TaskItem.self)
     }
 
+    /// GET /tasks/:id -> 200 TaskItem. 404 when the task does not exist
+    /// or belongs to another owner (owner-scoped like the list).
+    func getTask(token: String, id: UUID) async throws -> TaskItem {
+        let request = try request(path: "/tasks/\(id.uuidString)", method: "GET", token: token)
+        return try await perform(request, as: TaskItem.self)
+    }
+
+    /// PATCH /tasks/:id -> 200 TaskItem. Only the fields given are
+    /// changed; the rest stay as they are. Pass `clearAssignee: true`
+    /// (with no assignee) to remove the assignee. An empty update and
+    /// `assignee_id` together with `clear_assignee` are both a 400.
+    func updateTask(
+        token: String, id: UUID,
+        title: String? = nil, description: String? = nil, status: TaskStatus? = nil,
+        assigneeID: UUID? = nil, clearAssignee: Bool = false
+    ) async throws -> TaskItem {
+        let body = UpdateTaskRequest(
+            title: title, description: description, status: status,
+            assigneeID: assigneeID, clearAssignee: clearAssignee
+        )
+        let request = try jsonRequest(
+            path: "/tasks/\(id.uuidString)", method: "PATCH", body: body, token: token
+        )
+        return try await perform(request, as: TaskItem.self)
+    }
+
+    /// DELETE /tasks/:id -> 204, no body. 404 when the task does not
+    /// exist or belongs to another owner.
+    func deleteTask(token: String, id: UUID) async throws {
+        let request = try request(path: "/tasks/\(id.uuidString)", method: "DELETE", token: token)
+        try await performNoContent(request)
+    }
+
     // MARK: - Private
 
     private func request(path: String, method: String, token: String?) throws -> URLRequest {
@@ -124,6 +157,24 @@ final class APIClient {
     }
 
     private func perform<T: Decodable>(_ request: URLRequest, as _: T.Type) async throws -> T {
+        let (data, _) = try await fetch(request)
+        do {
+            return try Self.jsonDecoder().decode(T.self, from: data)
+        } catch {
+            throw APIError.decoding
+        }
+    }
+
+    /// Same request/response handling as `perform`, for endpoints that
+    /// answer 204 with no body (DELETE /tasks/:id).
+    private func performNoContent(_ request: URLRequest) async throws {
+        _ = try await fetch(request)
+    }
+
+    /// Sends the request and checks the status code. Shared by
+    /// `perform` and `performNoContent` so the error mapping lives in
+    /// exactly one place.
+    private func fetch(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
         let data: Data
         let response: URLResponse
         do {
@@ -139,16 +190,15 @@ final class APIClient {
         guard (200 ... 299).contains(httpResponse.statusCode) else {
             throw errorForStatus(httpResponse.statusCode, data: data)
         }
-        do {
-            return try Self.jsonDecoder().decode(T.self, from: data)
-        } catch {
-            throw APIError.decoding
-        }
+        return (data, httpResponse)
     }
 
     private func errorForStatus(_ status: Int, data: Data) -> APIError {
         if status == 401 {
             return .unauthorized
+        }
+        if status == 404 {
+            return .notFound
         }
         if let errorResponse = try? Self.jsonDecoder().decode(ErrorResponse.self, from: data) {
             return .server(status: status, message: errorResponse.error)

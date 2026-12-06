@@ -62,3 +62,36 @@ struct CreateTaskRequest: Codable {
         case assigneeID = "assignee_id"
     }
 }
+
+/// Body of PATCH /tasks/:id. Only the fields that are set are changed
+/// (see UpdateTaskInput in the backend's task.go): a nil field is left
+/// out of the JSON entirely, never sent as null — null would mean the
+/// same as leaving it out, but omitting is clearer. To remove the
+/// assignee, pass `clearAssignee: true` with no assignee; sending
+/// `assignee_id` together with `clear_assignee` is a 400.
+struct UpdateTaskRequest: Encodable {
+    let title: String?
+    let description: String?
+    let status: TaskStatus?
+    let assigneeID: UUID?
+    let clearAssignee: Bool
+
+    enum CodingKeys: String, CodingKey {
+        case title
+        case description
+        case status
+        case assigneeID = "assignee_id"
+        case clearAssignee = "clear_assignee"
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encodeIfPresent(title, forKey: .title)
+        try container.encodeIfPresent(description, forKey: .description)
+        try container.encodeIfPresent(status, forKey: .status)
+        try container.encodeIfPresent(assigneeID, forKey: .assigneeID)
+        if clearAssignee {
+            try container.encode(true, forKey: .clearAssignee)
+        }
+    }
+}

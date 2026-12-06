@@ -20,6 +20,14 @@ Same stage 1 as the web UI: log in, list tasks, create a task.
   base-URL config.
 - SwiftLint (`--strict`) and SwiftFormat configs at the repo root.
 
+## Stage 2 — step 1 (this PR)
+
+- API client: `GET /tasks/:id`, `PATCH /tasks/:id` (partial fields,
+  `clear_assignee`), `DELETE /tasks/:id` (204). A 404 maps to
+  `APIError.notFound` so the views can tell "not yours / gone" apart
+  from other server errors. No UI yet — the detail / edit / delete
+  views come in the next steps.
+
 ## Not in stage 1
 
 - No sign-up screen: register with `POST /auth/register` first.
@@ -59,6 +67,13 @@ Read from the backend on master, not guessed — sources:
 - `POST /tasks` `{title, description, status, assignee_id}` -> 201
   task. `status` defaults to `backlog`; an unknown assignee or an
   empty title -> 400.
+- `GET /tasks/:id` -> 200 task; 404 when the task does not exist or
+  belongs to another owner.
+- `PATCH /tasks/:id` `{title?, description?, status?, assignee_id?,
+  clear_assignee?}` -> 200 task. Only the fields present are changed;
+  `clear_assignee: true` removes the assignee. An empty update, or
+  `assignee_id` together with `clear_assignee`, -> 400; 404 as above.
+- `DELETE /tasks/:id` -> 204, no body; 404 as above.
 - Task fields: `id, owner_id, assignee_id (nullable), title,
   description, status, created_at, updated_at`. Dates are RFC 3339
   (Go `time.Time`), with fractional seconds when non-zero — the app's

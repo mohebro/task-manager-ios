@@ -24,6 +24,7 @@
 		B00000000000000000000015 /* StubURLProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000018 /* StubURLProtocol.swift */; };
 		B00000000000000000000016 /* APIClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000019 /* APIClientTests.swift */; };
 		B00000000000000000000017 /* TaskDecodingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000020 /* TaskDecodingTests.swift */; };
+		B00000000000000000000020 /* APIClientTaskDetailTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000023 /* APIClientTaskDetailTests.swift */; };
 		B00000000000000000000018 /* KeychainTokenStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000021 /* KeychainTokenStoreTests.swift */; };
 		B00000000000000000000019 /* APIConfigTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000022 /* APIConfigTests.swift */; };
 /* End PBXBuildFile section */
@@ -55,6 +56,7 @@
 		F00000000000000000000020 /* TaskDecodingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskDecodingTests.swift; sourceTree = "<group>"; };
 		F00000000000000000000021 /* KeychainTokenStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainTokenStoreTests.swift; sourceTree = "<group>"; };
 		F00000000000000000000022 /* APIConfigTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIConfigTests.swift; sourceTree = "<group>"; };
+		F00000000000000000000023 /* APIClientTaskDetailTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIClientTaskDetailTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -69,7 +71,7 @@
 		A00000000000000000000004 /* Networking */ = {isa = PBXGroup; children = ( F00000000000000000000008 /* APIConfig.swift */, F00000000000000000000009 /* APIClient.swift */ ); name = Networking; path = Networking; sourceTree = "<group>"; };
 		A00000000000000000000005 /* Security */ = {isa = PBXGroup; children = ( F00000000000000000000010 /* TokenStore.swift */ ); name = Security; path = Security; sourceTree = "<group>"; };
 		A00000000000000000000006 /* Views */ = {isa = PBXGroup; children = ( F00000000000000000000011 /* LoginView.swift */, F00000000000000000000012 /* TaskListView.swift */, F00000000000000000000013 /* CreateTaskView.swift */, F00000000000000000000014 /* APIAddressView.swift */ ); name = Views; path = Views; sourceTree = "<group>"; };
-		A00000000000000000000007 /* TaskManagerTests */ = {isa = PBXGroup; children = ( F00000000000000000000018 /* StubURLProtocol.swift */, F00000000000000000000019 /* APIClientTests.swift */, F00000000000000000000020 /* TaskDecodingTests.swift */, F00000000000000000000021 /* KeychainTokenStoreTests.swift */, F00000000000000000000022 /* APIConfigTests.swift */ ); name = TaskManagerTests; path = TaskManagerTests; sourceTree = "<group>"; };
+		A00000000000000000000007 /* TaskManagerTests */ = {isa = PBXGroup; children = ( F00000000000000000000018 /* StubURLProtocol.swift */, F00000000000000000000019 /* APIClientTests.swift */, F00000000000000000000020 /* TaskDecodingTests.swift */, F00000000000000000000021 /* KeychainTokenStoreTests.swift */, F00000000000000000000022 /* APIConfigTests.swift */, F00000000000000000000023 /* APIClientTaskDetailTests.swift */ ); name = TaskManagerTests; path = TaskManagerTests; sourceTree = "<group>"; };
 		A00000000000000000000008 /* Products */ = {isa = PBXGroup; children = ( F00000000000000000000001 /* TaskManager.app */, F00000000000000000000017 /* TaskManagerTests.xctest */ ); name = Products; sourceTree = "<group>"; };
 /* End PBXGroup section */
 
@@ -88,7 +90,7 @@
 
 /* Begin PBXSourcesBuildPhase section */
 		C00000000000000000000001 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = ( B00000000000000000000001 /* TaskManagerApp.swift in Sources */, B00000000000000000000002 /* ContentView.swift in Sources */, B00000000000000000000003 /* AppState.swift in Sources */, B00000000000000000000004 /* TaskItem.swift in Sources */, B00000000000000000000005 /* User.swift in Sources */, B00000000000000000000006 /* APIError.swift in Sources */, B00000000000000000000007 /* APIConfig.swift in Sources */, B00000000000000000000008 /* APIClient.swift in Sources */, B00000000000000000000009 /* TokenStore.swift in Sources */, B00000000000000000000010 /* LoginView.swift in Sources */, B00000000000000000000011 /* TaskListView.swift in Sources */, B00000000000000000000012 /* CreateTaskView.swift in Sources */, B00000000000000000000013 /* APIAddressView.swift in Sources */, ); runOnlyForDeploymentPostprocessing = 0; };
-		C00000000000000000000004 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = ( B00000000000000000000015 /* StubURLProtocol.swift in Sources */, B00000000000000000000016 /* APIClientTests.swift in Sources */, B00000000000000000000017 /* TaskDecodingTests.swift in Sources */, B00000000000000000000018 /* KeychainTokenStoreTests.swift in Sources */, B00000000000000000000019 /* APIConfigTests.swift in Sources */, ); runOnlyForDeploymentPostprocessing = 0; };
+		C00000000000000000000004 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = ( B00000000000000000000015 /* StubURLProtocol.swift in Sources */, B00000000000000000000016 /* APIClientTests.swift in Sources */, B00000000000000000000017 /* TaskDecodingTests.swift in Sources */, B00000000000000000000018 /* KeychainTokenStoreTests.swift in Sources */, B00000000000000000000019 /* APIConfigTests.swift in Sources */, B00000000000000000000020 /* APIClientTaskDetailTests.swift in Sources */, ); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
